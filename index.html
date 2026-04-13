@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Avaliação de Perfil Comportamental · Asisto Voice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#0a0e1a;--surface:#131829;--surface2:#1a2035;--text:#e8eaf6;--text2:#9fa8c7;--accent:#5c7cfa;--accent2:#7c4dff;--border:rgba(255,255,255,.06);--radius:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* Screens */
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center}
+.screen.active{display:flex}
+
+/* Welcome */
+.welcome{justify-content:center;padding:40px 20px;text-align:center;animation:fadeUp .8s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.logo-text{font-size:18px;letter-spacing:6px;color:#7a9cc6;font-weight:300;text-transform:uppercase;margin-bottom:48px}
+.welcome h1{font-family:'Playfair Display',serif;font-size:clamp(28px,6vw,48px);font-weight:900;line-height:1.15;margin-bottom:16px;background:linear-gradient(135deg,#e8eaf6,#7a9cc6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.welcome p{color:var(--text2);font-size:16px;max-width:420px;line-height:1.6;margin-bottom:40px}
+.name-input{width:100%;max-width:360px;margin-bottom:24px}
+.name-input input{width:100%;padding:16px 20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--text);font-size:16px;font-family:inherit;outline:none;transition:border .3s}
+.name-input input:focus{border-color:var(--accent)}
+.name-input input::placeholder{color:var(--text2);opacity:.5}
+.btn-primary{padding:16px 48px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:500;font-family:inherit;cursor:pointer;transition:transform .2s,box-shadow .3s;letter-spacing:.5px}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(92,124,250,.3)}
+.btn-primary:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.btn-ghost{padding:10px 24px;background:0 0;border:1px solid var(--border);border-radius:10px;color:var(--text2);font-size:13px;font-family:inherit;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--text)}
+
+/* Quiz */
+.quiz{width:100%;max-width:560px;padding:20px;display:flex;flex-direction:column;min-height:100vh}
+.quiz-header{padding:20px 0;display:flex;align-items:center;gap:16px}
+.progress-bar{flex:1;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:2px}
+.progress-text{font-size:13px;color:var(--text2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.question-area{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+.question-stem{font-family:'Playfair Display',serif;font-size:clamp(22px,5vw,32px);font-weight:700;margin-bottom:32px;line-height:1.3;animation:fadeUp .4s ease}
+.options{display:flex;flex-direction:column;gap:12px;animation:fadeUp .5s ease}
+.option-btn{padding:18px 22px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:15px;font-family:inherit;text-align:left;cursor:pointer;transition:all .25s;line-height:1.4;width:100%}
+.option-btn:hover{background:var(--surface2);border-color:rgba(92,124,250,.3);transform:translateX(4px)}
+.option-btn.selected{background:rgba(92,124,250,.12);border-color:var(--accent);color:#fff}
+
+/* Suspense */
+.suspense{justify-content:center;padding:40px 20px;text-align:center;animation:fadeUp .6s ease}
+.suspense-orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--accent),var(--accent2),transparent);animation:pulse 2s ease-in-out infinite;margin-bottom:40px;filter:blur(1px)}
+@keyframes pulse{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+.suspense h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:12px}
+.suspense p{color:var(--text2);font-size:14px}
+
+/* Results */
+.results{width:100%;max-width:600px;padding:40px 20px;animation:fadeUp .8s ease}
+.results-header{text-align:center;margin-bottom:40px}
+.result-emoji{font-size:72px;display:block;margin-bottom:16px;animation:bounceIn .6s ease}
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.results-header h1{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;margin-bottom:4px}
+.results-header .subtitle{color:var(--text2);font-size:14px}
+.score-bars{display:flex;flex-direction:column;gap:12px;margin-bottom:40px;padding:24px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
+.score-row{display:flex;align-items:center;gap:12px}
+.score-label{width:80px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.score-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.score-track-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.score-pct{width:40px;text-align:right;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.profile-section{margin-bottom:24px;padding:24px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
+.profile-section h3{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:var(--text2);margin-bottom:16px}
+.profile-section ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.profile-section li{font-size:15px;line-height:1.5;padding-left:16px;position:relative}
+.profile-section li::before{content:'';position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%}
+.secondary-profile{margin-top:40px;padding-top:40px;border-top:1px solid var(--border)}
+.secondary-profile h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:8px;text-align:center}
+.secondary-profile .subtitle{color:var(--text2);font-size:13px;text-align:center;margin-bottom:24px}
+.results-footer{text-align:center;margin-top:40px;padding-bottom:40px}
+
+/* Dashboard */
+.dashboard{position:relative;overflow:hidden;padding:40px 20px}
+.dashboard canvas{position:fixed;inset:0;z-index:0}
+.dashboard-content{position:relative;z-index:1;width:100%;max-width:1000px;margin:0 auto}
+.dashboard h1{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,44px);text-align:center;margin-bottom:8px;background:linear-gradient(135deg,#e8eaf6,#7a9cc6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.dash-sub{text-align:center;color:var(--text2);font-size:14px;margin-bottom:48px}
+.animal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;margin-bottom:40px}
+.animal-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 24px;text-align:center;transition:transform .3s,box-shadow .3s}
+.animal-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.card-emoji{font-size:56px;display:block;margin-bottom:12px}
+.card-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px}
+.card-count{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;margin-bottom:4px;transition:all .3s}
+.card-label{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.total-bar{text-align:center;padding:20px;background:var(--surface);border-radius:var(--radius);border:1px solid var(--border)}
+.total-num{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.total-label{font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:1px}
+.recent-list{margin-top:32px}
+.recent-list h3{font-size:14px;text-transform:uppercase;letter-spacing:2px;color:var(--text2);margin-bottom:16px}
+.recent-item{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:8px;animation:slideIn .4s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+.ri-emoji{font-size:24px}.ri-name{flex:1;font-weight:500}.ri-profile{font-size:13px}
+.dash-reset{margin-top:24px;text-align:center;display:flex;gap:12px;justify-content:center}
+.no-firebase{text-align:center;padding:60px 20px;color:var(--text2);max-width:500px}
+.no-firebase h2{font-family:'Playfair Display',serif;color:var(--text);margin-bottom:16px;font-size:24px}
+.no-firebase p{line-height:1.7;margin-bottom:12px;font-size:14px}
+.no-firebase code{background:var(--surface2);padding:2px 8px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ WELCOME ═══════════ -->
+<div id="screen-welcome" class="screen welcome active">
+  <div class="logo-text">asisto voice</div>
+  <h1>Avaliação de Perfil Comportamental</h1>
+  <p>Descubra seu perfil respondendo 25 perguntas rápidas. Não existe resposta certa ou errada — escolha a que mais combina com você.</p>
+  <div class="name-input">
+    <input id="nameInput" placeholder="Seu nome" autocomplete="off">
+  </div>
+  <button id="btnStart" class="btn-primary" disabled>Iniciar avaliação</button>
+  <button id="btnDash" class="btn-ghost" style="margin-top:40px;font-size:13px">🎯 Painel gerencial</button>
+</div>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz">
+    <div class="quiz-header">
+      <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:4%"></div></div>
+      <span id="progressText" class="progress-text">1/25</span>
+    </div>
+    <div class="question-area">
+      <div id="questionStem" class="question-stem"></div>
+      <div id="optionsContainer" class="options"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SUSPENSE ═══════════ -->
+<div id="screen-suspense" class="screen suspense">
+  <div class="suspense-orb"></div>
+  <h2>Aguarde...</h2>
+  <p>Estamos descobrindo o seu perfil</p>
+</div>
+
+<!-- ═══════════ RESULTS ═══════════ -->
+<div id="screen-results" class="screen">
+  <div id="resultsContent" class="results"></div>
+</div>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="screen-dashboard" class="screen dashboard">
+  <canvas id="neuralCanvas"></canvas>
+  <div class="dashboard-content" id="dashContent"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+// FIREBASE CONFIG — substitua com suas credenciais do Firebase
+// Crie um projeto gratuito em https://console.firebase.google.com
+// ═══════════════════════════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAeUON-rOWmoAnzHmPGBMmiJ4LHq4eS49A",
+  authDomain: "perfil-comportamental-19b11.firebaseapp.com",
+  databaseURL: "https://perfil-comportamental-19b11-default-rtdb.firebaseio.com",
+  projectId: "perfil-comportamental-19b11",
+  storageBucket: "perfil-comportamental-19b11.firebasestorage.app",
+  messagingSenderId: "170494613660",
+  appId: "1:170494613660:web:94b80b0081cb1066d17559"
+};
+
+let firebaseReady = false;
+let dbRef = null;
+
+if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    dbRef = firebase.database().ref("perfil-comportamental");
+    firebaseReady = true;
+  } catch(e) { console.warn("Firebase init failed:", e); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  {id:1,stem:"Eu sou...",options:[{l:"I",t:"Idealista, criativo e visionário"},{l:"C",t:"Divertido, espiritual e benéfico"},{l:"O",t:"Confiável, meticuloso e previsível"},{l:"A",t:"Focado, determinado e persistente"}]},
+  {id:2,stem:"Eu gosto de...",options:[{l:"A",t:"Ser piloto"},{l:"C",t:"Conversar com os passageiros"},{l:"O",t:"Planejar a viagem"},{l:"I",t:"Explorar novas rotas"}]},
+  {id:3,stem:"Se você quiser se dar bem comigo...",options:[{l:"I",t:"Me dê liberdade"},{l:"O",t:"Me deixe saber sua expectativa"},{l:"A",t:"Lidere, siga ou saia do caminho"},{l:"C",t:"Seja amigável, carinhoso e compreensivo"}]},
+  {id:4,stem:"Para conseguir obter bons resultados é preciso...",options:[{l:"I",t:"Ter incertezas"},{l:"O",t:"Controlar o essencial"},{l:"C",t:"Diversão e celebração"},{l:"A",t:"Planejar e obter recursos"}]},
+  {id:5,stem:"Eu me divirto quando...",options:[{l:"A",t:"Estou me exercitando"},{l:"I",t:"Tenho novidades"},{l:"C",t:"Estou com os outros"},{l:"O",t:"Determino as regras"}]},
+  {id:6,stem:"Eu penso que...",options:[{l:"C",t:"Unidos venceremos, divididos perderemos"},{l:"A",t:"O ataque é melhor que a defesa"},{l:"I",t:"É bom ser manso, mas andar com um porrete"},{l:"O",t:"Um homem prevenido vale por dois"}]},
+  {id:7,stem:"Minha preocupação é...",options:[{l:"I",t:"Gerar a ideia global"},{l:"C",t:"Fazer com que as pessoas gostem"},{l:"O",t:"Fazer com que funcione"},{l:"A",t:"Fazer com que aconteça"}]},
+  {id:8,stem:"Eu prefiro...",options:[{l:"I",t:"Perguntas a respostas"},{l:"O",t:"Ter todos os detalhes"},{l:"A",t:"Vantagens a meu favor"},{l:"C",t:"Que todos tenham a chance de serem ouvidos"}]},
+  {id:9,stem:"Eu gosto de...",options:[{l:"A",t:"Fazer progresso"},{l:"I",t:"Construir memórias"},{l:"O",t:"Fazer sentido"},{l:"C",t:"Tornar as pessoas confortáveis"}]},
+  {id:10,stem:"Eu gosto de chegar...",options:[{l:"A",t:"Na frente"},{l:"C",t:"Junto"},{l:"O",t:"Na hora"},{l:"I",t:"Em outro lugar"}]},
+  {id:11,stem:"Um ótimo dia para mim é quando...",options:[{l:"A",t:"Consigo fazer muitas coisas"},{l:"C",t:"Me divirto com meus amigos"},{l:"O",t:"Tudo segue conforme planejado"},{l:"I",t:"Desfruto de coisas novas e estimulantes"}]},
+  {id:12,stem:"Eu vejo a morte como...",options:[{l:"I",t:"Uma grande aventura misteriosa"},{l:"C",t:"Oportunidade para rever os falecidos"},{l:"O",t:"Um modo de receber recompensas"},{l:"A",t:"Algo que sempre chega muito cedo"}]},
+  {id:13,stem:"Minha filosofia de vida é...",options:[{l:"A",t:"Há ganhadores e perdedores, e eu acredito ser um ganhador"},{l:"C",t:"Para eu ganhar, ninguém precisa perder"},{l:"O",t:"Para ganhar é preciso seguir as regras"},{l:"I",t:"Para ganhar, é necessário inventar novas regras"}]},
+  {id:14,stem:"Eu sempre gostei de...",options:[{l:"I",t:"Explorar"},{l:"O",t:"Evitar surpresas"},{l:"A",t:"Focalizar a meta"},{l:"C",t:"Realizar uma abordagem natural"}]},
+  {id:15,stem:"Eu gosto de mudanças se...",options:[{l:"A",t:"Me der uma vantagem competitiva"},{l:"C",t:"For divertido e puder ser compartilhado"},{l:"I",t:"Me der mais liberdade e variedade"},{l:"O",t:"Melhorar ou me der mais controle"}]},
+  {id:16,stem:"Não existe nada de errado em...",options:[{l:"A",t:"Se colocar na frente"},{l:"C",t:"Colocar os outros na frente"},{l:"I",t:"Mudar de ideia"},{l:"O",t:"Ser consistente"}]},
+  {id:17,stem:"Eu gosto de buscar conselhos de...",options:[{l:"A",t:"Pessoas bem-sucedidas"},{l:"C",t:"Anciões e conselheiros"},{l:"O",t:"Autoridades no assunto"},{l:"I",t:"Lugares, os mais estranhos"}]},
+  {id:18,stem:"Meu lema é...",options:[{l:"I",t:"Fazer o que precisa ser feito"},{l:"O",t:"Fazer bem feito"},{l:"C",t:"Fazer junto com o grupo"},{l:"A",t:"Simplesmente fazer"}]},
+  {id:19,stem:"Eu gosto de...",options:[{l:"I",t:"Complexidade, mesmo se confuso"},{l:"O",t:"Ordem e sistematização"},{l:"C",t:"Calor humano e animação"},{l:"A",t:"Coisas claras e simples"}]},
+  {id:20,stem:"Tempo para mim é...",options:[{l:"A",t:"Algo que detesto desperdiçar"},{l:"C",t:"Um grande ciclo"},{l:"O",t:"Uma flecha que leva ao inevitável"},{l:"I",t:"Irrelevante"}]},
+  {id:21,stem:"Se eu fosse bilionário...",options:[{l:"C",t:"Faria doações para muitas entidades"},{l:"O",t:"Criaria uma poupança avantajada"},{l:"I",t:"Faria o que desse na cabeça"},{l:"A",t:"Me exibiria bastante para algumas pessoas"}]},
+  {id:22,stem:"Eu acredito que...",options:[{l:"A",t:"O destino é mais importante que a jornada"},{l:"C",t:"A jornada é mais importante que o destino"},{l:"O",t:"Um centavo economizado é um centavo ganho"},{l:"I",t:"Bastam um navio e uma estrela para navegar"}]},
+  {id:23,stem:"Eu acredito também que...",options:[{l:"A",t:"Aquele que hesita está perdido"},{l:"O",t:"De grão em grão a galinha enche o papo"},{l:"C",t:"O que vai, volta"},{l:"I",t:"Um sorriso ou uma careta é o mesmo para quem é cego"}]},
+  {id:24,stem:"Eu acredito ainda que...",options:[{l:"O",t:"É melhor prudência do que arrependimento"},{l:"I",t:"A autoridade deve ser desafiada"},{l:"A",t:"Ganhar é fundamental"},{l:"C",t:"O coletivo é mais importante do que o individual"}]},
+  {id:25,stem:"Eu penso que...",options:[{l:"I",t:"Não é fácil ficar encurralado"},{l:"O",t:"É preferível olhar, antes de pular"},{l:"C",t:"Duas cabeças pensam melhor do que uma"},{l:"A",t:"Se você não tem condições de competir, não compita"}]}
+];
+
+const PROFILES = {
+  I:{animal:"Águia",emoji:"🦅",color:"#4FC3F7",gradient:"linear-gradient(135deg,#4FC3F7,#0288D1)",
+    comportamentos:["Fazer diferente","Criativo","Intuitivo","Foco no futuro","Informal e casual","Flexível"],
+    pontosFortes:["Idealização e visão de futuro","Provoca mudanças radicais","Antecipa tendências","Alta criatividade"],
+    pontosMelhoria:["Falta de atenção para o aqui e agora","Impaciência e rebeldia","Pode defender o novo pelo novo, sem avaliar consequências"],
+    motivacoes:["Liberdade de expressão","Ausência de controles rígidos","Ambiente não-estruturado","Liberdade para fazer exceções","Ideias e espaço para delegar"],
+    valores:["Criatividade","Liberdade","Inspira ideias"]},
+  C:{animal:"Gato",emoji:"🐱",color:"#66BB6A",gradient:"linear-gradient(135deg,#66BB6A,#2E7D32)",
+    comportamentos:["Fazer junto","Sensível","Trabalho em time","Tradicionalista","Busca harmonia","Comunicativo"],
+    pontosFortes:["Comunicação aberta","Mantém a harmonia","Desenvolve cultura empresarial","Empatia e acolhimento"],
+    pontosMelhoria:["Pode esconder conflitos","Priorizar felicidade acima dos resultados","Manipulação através dos sentimentos"],
+    motivacoes:["Segurança e aceitação social","Construir consenso","Supervisão compreensiva","Ambiente harmonioso","Trabalho em grupo"],
+    valores:["Felicidade","Igualdade","Pensa nos outros"]},
+  O:{animal:"Lobo",emoji:"🐺",color:"#FFA726",gradient:"linear-gradient(135deg,#FFA726,#E65100)",
+    comportamentos:["Fazer certo","Organizado","Detalhista","Estrategista","Conservador","Pontual","Previsível"],
+    pontosFortes:["Organização exemplar","Visão de passado, presente e futuro","Consistência e conformidade","Lealdade e segurança","Cumpre regras e responsabilidades"],
+    pontosMelhoria:["Dificuldade de adaptação a mudanças","Pode impedir o progresso","Excesso de detalhismo e sistematização"],
+    motivacoes:["Certeza e conservação","Conhecer custos e regras","Conhecimento específico do trabalho","Ver o produto acabado do início ao fim"],
+    valores:["Ordem","Controle","Estabilidade"]},
+  A:{animal:"Tubarão",emoji:"🦈",color:"#EF5350",gradient:"linear-gradient(135deg,#EF5350,#B71C1C)",
+    comportamentos:["Fazer rápido","Prático","Ação e iniciativa","Impulsivo","Vence obstáculos","Age no agora","Não gosta de delegar"],
+    pontosFortes:["Ação imediata","Faz o que for preciso","Elimina burocracia","Alta motivação e energia"],
+    pontosMelhoria:["Tende a fazer do modo mais fácil","Relacionamento pode ser complicado","Impulsividade nas decisões"],
+    motivacoes:["Liberdade para agir","Competição em larga escala","Controle das próprias atividades","Resolver problemas do seu jeito","Variedade de atividades"],
+    valores:["Resultados","Velocidade","Conquista"]}
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════════
+let userName = "";
+let currentQ = 0;
+let answers = {};
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById("screen-" + id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// WELCOME
+// ═══════════════════════════════════════════════════════════════════════════════
+const nameInput = document.getElementById("nameInput");
+const btnStart = document.getElementById("btnStart");
+const btnDash = document.getElementById("btnDash");
+
+nameInput.addEventListener("input", () => {
+  btnStart.disabled = !nameInput.value.trim();
+});
+nameInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && nameInput.value.trim()) startQuiz();
+});
+btnStart.addEventListener("click", startQuiz);
+btnDash.addEventListener("click", () => showDashboard());
+
+function startQuiz() {
+  userName = nameInput.value.trim();
+  if (!userName) return;
+  currentQ = 0;
+  answers = {};
+  renderQuestion();
+  showScreen("quiz");
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════════════════════════════════
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById("questionStem").textContent = q.stem;
+  document.getElementById("progressFill").style.width = ((currentQ + 1) / 25 * 100) + "%";
+  document.getElementById("progressText").textContent = (currentQ + 1) + "/25";
+
+  const cont = document.getElementById("optionsContainer");
+  cont.innerHTML = "";
+  // Shuffle options for variety
+  const opts = [...q.options].sort(() => Math.random() - 0.5);
+  opts.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.textContent = opt.t;
+    btn.addEventListener("click", () => selectOption(opt.l));
+    cont.appendChild(btn);
+  });
+}
+
+function selectOption(letter) {
+  answers[currentQ] = letter;
+  // Visual feedback
+  document.querySelectorAll(".option-btn").forEach(b => b.style.pointerEvents = "none");
+
+  setTimeout(() => {
+    if (currentQ < 24) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      finishQuiz();
+    }
+  }, 350);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FINISH
+// ═══════════════════════════════════════════════════════════════════════════════
+function finishQuiz() {
+  const counts = {I:0, C:0, O:0, A:0};
+  Object.values(answers).forEach(l => counts[l]++);
+  const pcts = {I:counts.I*4, C:counts.C*4, O:counts.O*4, A:counts.A*4};
+
+  const sorted = Object.entries(pcts).sort((a,b) => b[1]-a[1]);
+  const primaryKey = sorted[0][0];
+
+  // Save to Firebase
+  if (firebaseReady && dbRef) {
+    dbRef.child("counters").child(primaryKey).transaction(v => (v||0)+1);
+    dbRef.child("recent").push({
+      name: userName,
+      profile: primaryKey,
+      time: Date.now()
+    });
+    // Keep only last 30
+    dbRef.child("recent").orderByChild("time").limitToFirst(1).once("value", snap => {
+      snap.forEach(ch => { /* auto cleanup later */ });
+    });
+  }
+
+  // Also save locally
+  try {
+    const local = JSON.parse(localStorage.getItem("perfil-results") || '{"I":0,"C":0,"O":0,"A":0,"recent":[]}');
+    local[primaryKey]++;
+    local.recent = [{name:userName,profile:primaryKey,time:Date.now()},...local.recent].slice(0,20);
+    localStorage.setItem("perfil-results", JSON.stringify(local));
+  } catch(e){}
+
+  showScreen("suspense");
+  setTimeout(() => showResults(pcts, sorted), 4000);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════════════════════════════════
+function showResults(pcts, sorted) {
+  const primaryKey = sorted[0][0];
+  const primary = PROFILES[primaryKey];
+  const showSecondary = sorted[1] && (sorted[0][1] - sorted[1][1]) <= 16;
+  const secondaryKey = sorted[1]?.[0];
+  const secondary = PROFILES[secondaryKey];
+
+  let html = `
+    <div class="results-header">
+      <span class="result-emoji">${primary.emoji}</span>
+      <h1 style="color:${primary.color}">${primary.animal}</h1>
+      <p class="subtitle">${userName}, seu perfil dominante</p>
+    </div>
+    <div class="score-bars">
+      ${sorted.map(([k,pct]) => `
+        <div class="score-row">
+          <span class="score-label"><span>${PROFILES[k].emoji}</span> ${PROFILES[k].animal}</span>
+          <div class="score-track"><div class="score-track-fill" style="width:${pct}%;background:${PROFILES[k].gradient}"></div></div>
+          <span class="score-pct" style="color:${PROFILES[k].color}">${pct}%</span>
+        </div>
+      `).join("")}
+    </div>
+    ${renderProfileSections(primary)}
+  `;
+
+  if (showSecondary && secondary) {
+    html += `
+      <div class="secondary-profile">
+        <span style="font-size:48px;display:block;text-align:center;margin-bottom:8px">${secondary.emoji}</span>
+        <h2 style="color:${secondary.color}">${secondary.animal}</h2>
+        <p class="subtitle">Seu perfil secundário</p>
+        ${renderProfileSections(secondary)}
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="results-footer">
+      <button class="btn-ghost" onclick="resetQuiz()">Refazer avaliação</button>
+    </div>
+  `;
+
+  document.getElementById("resultsContent").innerHTML = html;
+  showScreen("results");
+}
+
+function renderProfileSections(profile) {
+  const sections = [
+    {title:"Comportamentos", items:profile.comportamentos},
+    {title:"Pontos Fortes", items:profile.pontosFortes},
+    {title:"Pontos de Melhoria", items:profile.pontosMelhoria},
+    {title:"Motivações", items:profile.motivacoes},
+    {title:"Valores", items:profile.valores}
+  ];
+  return sections.map(s => `
+    <div class="profile-section">
+      <h3>${s.title}</h3>
+      <ul>${s.items.map(i => `<li style="--c:${profile.color}"><style>.profile-section li::before{background:${profile.color}}</style>${i}</li>`).join("")}</ul>
+    </div>
+  `).join("");
+}
+
+function resetQuiz() {
+  userName = "";
+  currentQ = 0;
+  answers = {};
+  nameInput.value = "";
+  btnStart.disabled = true;
+  showScreen("welcome");
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════════════════════
+let neuralAnim = null;
+
+function showDashboard() {
+  showScreen("dashboard");
+  startNeural();
+
+  if (firebaseReady && dbRef) {
+    renderDashFirebase();
+  } else {
+    renderDashLocal();
+  }
+}
+
+function renderDashFirebase() {
+  const cont = document.getElementById("dashContent");
+  cont.innerHTML = buildDashHTML(0,0,0,0,[]);
+
+  // Real-time counters
+  dbRef.child("counters").on("value", snap => {
+    const d = snap.val() || {};
+    updateDashCounters(d.I||0, d.C||0, d.O||0, d.A||0);
+  });
+
+  // Real-time recent
+  dbRef.child("recent").limitToLast(20).on("value", snap => {
+    const items = [];
+    snap.forEach(ch => items.push(ch.val()));
+    items.reverse();
+    updateDashRecent(items);
+  });
+}
+
+function renderDashLocal() {
+  const cont = document.getElementById("dashContent");
+  let data;
+  try {
+    data = JSON.parse(localStorage.getItem("perfil-results") || '{"I":0,"C":0,"O":0,"A":0,"recent":[]}');
+  } catch(e) { data = {I:0,C:0,O:0,A:0,recent:[]}; }
+
+  cont.innerHTML = buildDashHTML(data.I, data.C, data.O, data.A, data.recent || []);
+
+  if (!firebaseReady) {
+    const note = document.createElement("div");
+    note.style.cssText = "text-align:center;margin-top:24px;padding:16px;background:var(--surface);border-radius:12px;border:1px solid var(--border)";
+    note.innerHTML = '<p style="color:var(--text2);font-size:13px">⚠️ Modo local — os resultados só aparecem neste navegador.<br>Configure o Firebase para dados em tempo real entre dispositivos.</p>';
+    cont.appendChild(note);
+  }
+
+  // Poll local storage
+  setInterval(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem("perfil-results") || "{}");
+      updateDashCounters(d.I||0, d.C||0, d.O||0, d.A||0);
+      updateDashRecent(d.recent || []);
+    } catch(e){}
+  }, 2000);
+}
+
+function buildDashHTML(i,c,o,a,recent) {
+  const order = [
+    {key:"I",p:PROFILES.I,count:i},{key:"C",p:PROFILES.C,count:c},
+    {key:"O",p:PROFILES.O,count:o},{key:"A",p:PROFILES.A,count:a}
+  ];
+  const total = i+c+o+a;
+  return `
+    <div class="logo-text" style="text-align:center;margin-bottom:24px">asisto voice</div>
+    <h1>Perfil Comportamental</h1>
+    <p class="dash-sub">Painel em tempo real · Os resultados aparecem automaticamente</p>
+    <div class="animal-grid">
+      ${order.map(x => `
+        <div class="animal-card" style="border-color:${x.p.color}22">
+          <span class="card-emoji">${x.p.emoji}</span>
+          <div class="card-name" style="color:${x.p.color}">${x.p.animal}</div>
+          <div class="card-count" id="count-${x.key}" style="color:${x.p.color}">${x.count}</div>
+          <div class="card-label">participantes</div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="total-bar">
+      <div class="total-num" id="totalCount">${total}</div>
+      <div class="total-label">total de respostas</div>
+    </div>
+    <div class="recent-list">
+      <h3>Últimas respostas</h3>
+      <div id="recentContainer">${buildRecentHTML(recent)}</div>
+    </div>
+    <div class="dash-reset">
+      <button class="btn-ghost" onclick="resetDashboard()">Resetar contadores</button>
+      <button class="btn-ghost" onclick="resetQuiz()">Voltar ao quiz</button>
+    </div>
+  `;
+}
+
+function buildRecentHTML(recent) {
+  if (!recent || !recent.length) return '<p style="color:var(--text2);font-size:13px">Nenhuma resposta ainda</p>';
+  return recent.slice(0,8).map(r => {
+    const p = PROFILES[r.profile] || PROFILES.I;
+    return `<div class="recent-item"><span class="ri-emoji">${p.emoji}</span><span class="ri-name">${r.name||"Anônimo"}</span><span class="ri-profile" style="color:${p.color}">${p.animal}</span></div>`;
+  }).join("");
+}
+
+function updateDashCounters(i,c,o,a) {
+  const el = (id) => document.getElementById(id);
+  if(el("count-I")) el("count-I").textContent = i;
+  if(el("count-C")) el("count-C").textContent = c;
+  if(el("count-O")) el("count-O").textContent = o;
+  if(el("count-A")) el("count-A").textContent = a;
+  if(el("totalCount")) el("totalCount").textContent = i+c+o+a;
+}
+
+function updateDashRecent(recent) {
+  const el = document.getElementById("recentContainer");
+  if(el) el.innerHTML = buildRecentHTML(recent);
+}
+
+function resetDashboard() {
+  if (firebaseReady && dbRef) {
+    dbRef.child("counters").set({I:0,C:0,O:0,A:0});
+    dbRef.child("recent").remove();
+  }
+  try {
+    localStorage.setItem("perfil-results", JSON.stringify({I:0,C:0,O:0,A:0,recent:[]}));
+  } catch(e){}
+  updateDashCounters(0,0,0,0);
+  updateDashRecent([]);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// NEURAL NETWORK CANVAS
+// ═══════════════════════════════════════════════════════════════════════════════
+function startNeural() {
+  if (neuralAnim) return;
+  const c = document.getElementById("neuralCanvas");
+  const ctx = c.getContext("2d");
+  let w, h, nodes = [];
+  const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
+  resize();
+  window.addEventListener("resize", resize);
+  for (let i=0; i<60; i++) {
+    nodes.push({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-.5)*.4, vy:(Math.random()-.5)*.4, r:Math.random()*2+1});
+  }
+  function draw() {
+    ctx.clearRect(0,0,w,h);
+    nodes.forEach(n => { n.x+=n.vx; n.y+=n.vy; if(n.x<0||n.x>w)n.vx*=-1; if(n.y<0||n.y>h)n.vy*=-1; });
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y, d=Math.sqrt(dx*dx+dy*dy);
+      if(d<150){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(92,124,250,${.12*(1-d/150)})`;ctx.stroke();}
+    }
+    nodes.forEach(n => {ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle="rgba(92,124,250,.3)";ctx.fill();});
+    neuralAnim = requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ROUTING
+// ═══════════════════════════════════════════════════════════════════════════════
+(function() {
+  const h = window.location.hash;
+  const s = window.location.search;
+  if (h==="#dashboard" || h==="#gestao" || s.includes("dashboard") || s.includes("gestao")) {
+    showDashboard();
+  }
+})();
+</script>
+</body>
+</html>
