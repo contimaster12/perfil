@@ -6,19 +6,14 @@
 <title>Avaliação de Perfil Comportamental · Asisto Voice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
-<!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
 :root{--bg:#0a0e1a;--surface:#131829;--surface2:#1a2035;--text:#e8eaf6;--text2:#9fa8c7;--accent:#5c7cfa;--accent2:#7c4dff;--border:rgba(255,255,255,.06);--radius:16px}
 *{margin:0;padding:0;box-sizing:border-box}
 body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-
-/* Screens */
 .screen{display:none;min-height:100vh;flex-direction:column;align-items:center}
 .screen.active{display:flex}
-
-/* Welcome */
 .welcome{justify-content:center;padding:40px 20px;text-align:center;animation:fadeUp .8s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 .logo-text{font-size:18px;letter-spacing:6px;color:#7a9cc6;font-weight:300;text-transform:uppercase;margin-bottom:48px}
@@ -33,8 +28,6 @@ body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text
 .btn-primary:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
 .btn-ghost{padding:10px 24px;background:0 0;border:1px solid var(--border);border-radius:10px;color:var(--text2);font-size:13px;font-family:inherit;cursor:pointer;transition:all .2s}
 .btn-ghost:hover{border-color:var(--accent);color:var(--text)}
-
-/* Quiz */
 .quiz{width:100%;max-width:560px;padding:20px;display:flex;flex-direction:column;min-height:100vh}
 .quiz-header{padding:20px 0;display:flex;align-items:center;gap:16px}
 .progress-bar{flex:1;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden}
@@ -46,15 +39,11 @@ body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text
 .option-btn{padding:18px 22px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:15px;font-family:inherit;text-align:left;cursor:pointer;transition:all .25s;line-height:1.4;width:100%}
 .option-btn:hover{background:var(--surface2);border-color:rgba(92,124,250,.3);transform:translateX(4px)}
 .option-btn.selected{background:rgba(92,124,250,.12);border-color:var(--accent);color:#fff}
-
-/* Suspense */
 .suspense{justify-content:center;padding:40px 20px;text-align:center;animation:fadeUp .6s ease}
 .suspense-orb{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--accent),var(--accent2),transparent);animation:pulse 2s ease-in-out infinite;margin-bottom:40px;filter:blur(1px)}
 @keyframes pulse{0%,100%{transform:scale(.9);opacity:.6}50%{transform:scale(1.15);opacity:1}}
 .suspense h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:12px}
 .suspense p{color:var(--text2);font-size:14px}
-
-/* Results */
 .results{width:100%;max-width:600px;padding:40px 20px;animation:fadeUp .8s ease}
 .results-header{text-align:center;margin-bottom:40px}
 .result-emoji{font-size:72px;display:block;margin-bottom:16px;animation:bounceIn .6s ease}
@@ -76,8 +65,6 @@ body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text
 .secondary-profile h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:8px;text-align:center}
 .secondary-profile .subtitle{color:var(--text2);font-size:13px;text-align:center;margin-bottom:24px}
 .results-footer{text-align:center;margin-top:40px;padding-bottom:40px}
-
-/* Dashboard */
 .dashboard{position:relative;overflow:hidden;padding:40px 20px}
 .dashboard canvas{position:fixed;inset:0;z-index:0}
 .dashboard-content{position:relative;z-index:1;width:100%;max-width:1000px;margin:0 auto}
@@ -99,27 +86,17 @@ body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text
 @keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
 .ri-emoji{font-size:24px}.ri-name{flex:1;font-weight:500}.ri-profile{font-size:13px}
 .dash-reset{margin-top:24px;text-align:center;display:flex;gap:12px;justify-content:center}
-.no-firebase{text-align:center;padding:60px 20px;color:var(--text2);max-width:500px}
-.no-firebase h2{font-family:'Playfair Display',serif;color:var(--text);margin-bottom:16px;font-size:24px}
-.no-firebase p{line-height:1.7;margin-bottom:12px;font-size:14px}
-.no-firebase code{background:var(--surface2);padding:2px 8px;border-radius:4px;font-size:13px}
 </style>
 </head>
 <body>
-
-<!-- ═══════════ WELCOME ═══════════ -->
 <div id="screen-welcome" class="screen welcome active">
   <div class="logo-text">asisto voice</div>
   <h1>Avaliação de Perfil Comportamental</h1>
   <p>Descubra seu perfil respondendo 25 perguntas rápidas. Não existe resposta certa ou errada — escolha a que mais combina com você.</p>
-  <div class="name-input">
-    <input id="nameInput" placeholder="Seu nome" autocomplete="off">
-  </div>
+  <div class="name-input"><input id="nameInput" placeholder="Seu nome" autocomplete="off"></div>
   <button id="btnStart" class="btn-primary" disabled>Iniciar avaliação</button>
   <button id="btnDash" class="btn-ghost" style="margin-top:40px;font-size:13px">🎯 Painel gerencial</button>
 </div>
-
-<!-- ═══════════ QUIZ ═══════════ -->
 <div id="screen-quiz" class="screen">
   <div class="quiz">
     <div class="quiz-header">
@@ -132,31 +109,20 @@ body,html{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text
     </div>
   </div>
 </div>
-
-<!-- ═══════════ SUSPENSE ═══════════ -->
 <div id="screen-suspense" class="screen suspense">
   <div class="suspense-orb"></div>
   <h2>Aguarde...</h2>
   <p>Estamos descobrindo o seu perfil</p>
 </div>
-
-<!-- ═══════════ RESULTS ═══════════ -->
 <div id="screen-results" class="screen">
   <div id="resultsContent" class="results"></div>
 </div>
-
-<!-- ═══════════ DASHBOARD ═══════════ -->
 <div id="screen-dashboard" class="screen dashboard">
   <canvas id="neuralCanvas"></canvas>
   <div class="dashboard-content" id="dashContent"></div>
 </div>
-
 <script>
-// ═══════════════════════════════════════════════════════════════════════════════
-// FIREBASE CONFIG — substitua com suas credenciais do Firebase
-// Crie um projeto gratuito em https://console.firebase.google.com
-// ═══════════════════════════════════════════════════════════════════════════════
-const FIREBASE_CONFIG = {
+var FIREBASE_CONFIG = {
   apiKey: "AIzaSyAeUON-rOWmoAnzHmPGBMmiJ4LHq4eS49A",
   authDomain: "perfil-comportamental-19b11.firebaseapp.com",
   databaseURL: "https://perfil-comportamental-19b11-default-rtdb.firebaseio.com",
@@ -165,22 +131,12 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "170494613660",
   appId: "1:170494613660:web:94b80b0081cb1066d17559"
 };
-
-let firebaseReady = false;
-let dbRef = null;
-
+var firebaseReady = false, dbRef = null;
 if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
-  try {
-    firebase.initializeApp(FIREBASE_CONFIG);
-    dbRef = firebase.database().ref("perfil-comportamental");
-    firebaseReady = true;
-  } catch(e) { console.warn("Firebase init failed:", e); }
+  try { firebase.initializeApp(FIREBASE_CONFIG); dbRef = firebase.database().ref("perfil-v2"); firebaseReady = true; } catch(e) {}
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// DATA
-// ═══════════════════════════════════════════════════════════════════════════════
-const QUESTIONS = [
+var QUESTIONS = [
   {id:1,stem:"Eu sou...",options:[{l:"I",t:"Idealista, criativo e visionário"},{l:"C",t:"Divertido, espiritual e benéfico"},{l:"O",t:"Confiável, meticuloso e previsível"},{l:"A",t:"Focado, determinado e persistente"}]},
   {id:2,stem:"Eu gosto de...",options:[{l:"A",t:"Ser piloto"},{l:"C",t:"Conversar com os passageiros"},{l:"O",t:"Planejar a viagem"},{l:"I",t:"Explorar novas rotas"}]},
   {id:3,stem:"Se você quiser se dar bem comigo...",options:[{l:"I",t:"Me dê liberdade"},{l:"O",t:"Me deixe saber sua expectativa"},{l:"A",t:"Lidere, siga ou saia do caminho"},{l:"C",t:"Seja amigável, carinhoso e compreensivo"}]},
@@ -208,384 +164,148 @@ const QUESTIONS = [
   {id:25,stem:"Eu penso que...",options:[{l:"I",t:"Não é fácil ficar encurralado"},{l:"O",t:"É preferível olhar, antes de pular"},{l:"C",t:"Duas cabeças pensam melhor do que uma"},{l:"A",t:"Se você não tem condições de competir, não compita"}]}
 ];
 
-const PROFILES = {
-  I:{animal:"Águia",emoji:"🦅",color:"#4FC3F7",gradient:"linear-gradient(135deg,#4FC3F7,#0288D1)",
-    comportamentos:["Fazer diferente","Criativo","Intuitivo","Foco no futuro","Informal e casual","Flexível"],
-    pontosFortes:["Idealização e visão de futuro","Provoca mudanças radicais","Antecipa tendências","Alta criatividade"],
-    pontosMelhoria:["Falta de atenção para o aqui e agora","Impaciência e rebeldia","Pode defender o novo pelo novo, sem avaliar consequências"],
-    motivacoes:["Liberdade de expressão","Ausência de controles rígidos","Ambiente não-estruturado","Liberdade para fazer exceções","Ideias e espaço para delegar"],
-    valores:["Criatividade","Liberdade","Inspira ideias"]},
-  C:{animal:"Gato",emoji:"🐱",color:"#66BB6A",gradient:"linear-gradient(135deg,#66BB6A,#2E7D32)",
-    comportamentos:["Fazer junto","Sensível","Trabalho em time","Tradicionalista","Busca harmonia","Comunicativo"],
-    pontosFortes:["Comunicação aberta","Mantém a harmonia","Desenvolve cultura empresarial","Empatia e acolhimento"],
-    pontosMelhoria:["Pode esconder conflitos","Priorizar felicidade acima dos resultados","Manipulação através dos sentimentos"],
-    motivacoes:["Segurança e aceitação social","Construir consenso","Supervisão compreensiva","Ambiente harmonioso","Trabalho em grupo"],
-    valores:["Felicidade","Igualdade","Pensa nos outros"]},
-  O:{animal:"Lobo",emoji:"🐺",color:"#FFA726",gradient:"linear-gradient(135deg,#FFA726,#E65100)",
-    comportamentos:["Fazer certo","Organizado","Detalhista","Estrategista","Conservador","Pontual","Previsível"],
-    pontosFortes:["Organização exemplar","Visão de passado, presente e futuro","Consistência e conformidade","Lealdade e segurança","Cumpre regras e responsabilidades"],
-    pontosMelhoria:["Dificuldade de adaptação a mudanças","Pode impedir o progresso","Excesso de detalhismo e sistematização"],
-    motivacoes:["Certeza e conservação","Conhecer custos e regras","Conhecimento específico do trabalho","Ver o produto acabado do início ao fim"],
-    valores:["Ordem","Controle","Estabilidade"]},
-  A:{animal:"Tubarão",emoji:"🦈",color:"#EF5350",gradient:"linear-gradient(135deg,#EF5350,#B71C1C)",
-    comportamentos:["Fazer rápido","Prático","Ação e iniciativa","Impulsivo","Vence obstáculos","Age no agora","Não gosta de delegar"],
-    pontosFortes:["Ação imediata","Faz o que for preciso","Elimina burocracia","Alta motivação e energia"],
-    pontosMelhoria:["Tende a fazer do modo mais fácil","Relacionamento pode ser complicado","Impulsividade nas decisões"],
-    motivacoes:["Liberdade para agir","Competição em larga escala","Controle das próprias atividades","Resolver problemas do seu jeito","Variedade de atividades"],
-    valores:["Resultados","Velocidade","Conquista"]}
+var PROFILES = {
+  I:{animal:"Águia",emoji:"🦅",color:"#4FC3F7",gradient:"linear-gradient(135deg,#4FC3F7,#0288D1)",comportamentos:["Fazer diferente","Criativo","Intuitivo","Foco no futuro","Informal e casual","Flexível"],pontosFortes:["Idealização e visão de futuro","Provoca mudanças radicais","Antecipa tendências","Alta criatividade"],pontosMelhoria:["Falta de atenção para o aqui e agora","Impaciência e rebeldia","Pode defender o novo pelo novo"],motivacoes:["Liberdade de expressão","Ausência de controles rígidos","Ambiente não-estruturado","Liberdade para fazer exceções","Ideias e espaço para delegar"],valores:["Criatividade","Liberdade","Inspira ideias"]},
+  C:{animal:"Gato",emoji:"🐱",color:"#66BB6A",gradient:"linear-gradient(135deg,#66BB6A,#2E7D32)",comportamentos:["Fazer junto","Sensível","Trabalho em time","Tradicionalista","Busca harmonia","Comunicativo"],pontosFortes:["Comunicação aberta","Mantém a harmonia","Desenvolve cultura empresarial","Empatia e acolhimento"],pontosMelhoria:["Pode esconder conflitos","Priorizar felicidade acima dos resultados","Manipulação através dos sentimentos"],motivacoes:["Segurança e aceitação social","Construir consenso","Supervisão compreensiva","Ambiente harmonioso","Trabalho em grupo"],valores:["Felicidade","Igualdade","Pensa nos outros"]},
+  O:{animal:"Lobo",emoji:"🐺",color:"#FFA726",gradient:"linear-gradient(135deg,#FFA726,#E65100)",comportamentos:["Fazer certo","Organizado","Detalhista","Estrategista","Conservador","Pontual","Previsível"],pontosFortes:["Organização exemplar","Visão de passado, presente e futuro","Consistência e conformidade","Lealdade e segurança","Cumpre regras e responsabilidades"],pontosMelhoria:["Dificuldade de adaptação a mudanças","Pode impedir o progresso","Excesso de detalhismo e sistematização"],motivacoes:["Certeza e conservação","Conhecer custos e regras","Conhecimento específico do trabalho","Ver o produto acabado do início ao fim"],valores:["Ordem","Controle","Estabilidade"]},
+  A:{animal:"Tubarão",emoji:"🦈",color:"#EF5350",gradient:"linear-gradient(135deg,#EF5350,#B71C1C)",comportamentos:["Fazer rápido","Prático","Ação e iniciativa","Impulsivo","Vence obstáculos","Age no agora","Não gosta de delegar"],pontosFortes:["Ação imediata","Faz o que for preciso","Elimina burocracia","Alta motivação e energia"],pontosMelhoria:["Tende a fazer do modo mais fácil","Relacionamento pode ser complicado","Impulsividade nas decisões"],motivacoes:["Liberdade para agir","Competição em larga escala","Controle das próprias atividades","Resolver problemas do seu jeito","Variedade de atividades"],valores:["Resultados","Velocidade","Conquista"]}
 };
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════════════════════════════
-let userName = "";
-let currentQ = 0;
-let answers = {};
+var userName="", currentQ=0, answers={};
 
 function showScreen(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById("screen-" + id).classList.add("active");
-  window.scrollTo(0, 0);
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
+  document.getElementById("screen-"+id).classList.add("active");
+  window.scrollTo(0,0);
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// WELCOME
-// ═══════════════════════════════════════════════════════════════════════════════
-const nameInput = document.getElementById("nameInput");
-const btnStart = document.getElementById("btnStart");
-const btnDash = document.getElementById("btnDash");
-
-nameInput.addEventListener("input", () => {
-  btnStart.disabled = !nameInput.value.trim();
-});
-nameInput.addEventListener("keydown", e => {
-  if (e.key === "Enter" && nameInput.value.trim()) startQuiz();
-});
-btnStart.addEventListener("click", startQuiz);
-btnDash.addEventListener("click", () => showDashboard());
-
-function startQuiz() {
-  userName = nameInput.value.trim();
-  if (!userName) return;
-  currentQ = 0;
-  answers = {};
-  renderQuestion();
-  showScreen("quiz");
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// QUIZ
-// ═══════════════════════════════════════════════════════════════════════════════
-function renderQuestion() {
-  const q = QUESTIONS[currentQ];
-  document.getElementById("questionStem").textContent = q.stem;
-  document.getElementById("progressFill").style.width = ((currentQ + 1) / 25 * 100) + "%";
-  document.getElementById("progressText").textContent = (currentQ + 1) + "/25";
-
-  const cont = document.getElementById("optionsContainer");
-  cont.innerHTML = "";
-  // Shuffle options for variety
-  const opts = [...q.options].sort(() => Math.random() - 0.5);
-  opts.forEach(opt => {
-    const btn = document.createElement("button");
-    btn.className = "option-btn";
-    btn.textContent = opt.t;
-    btn.addEventListener("click", () => selectOption(opt.l));
-    cont.appendChild(btn);
+/* === FIREBASE: tudo em UM único objeto JSON === */
+function firebaseSave(primaryKey, name) {
+  if (!firebaseReady) return;
+  dbRef.transaction(function(data) {
+    if (!data) data = {I:0,C:0,O:0,A:0,recent:[]};
+    if (!data.recent) data.recent = [];
+    data[primaryKey] = (data[primaryKey]||0) + 1;
+    data.recent.unshift({name:name, profile:primaryKey, time:Date.now()});
+    if (data.recent.length > 30) data.recent = data.recent.slice(0,30);
+    return data;
   });
 }
 
-function selectOption(letter) {
-  answers[currentQ] = letter;
-  // Visual feedback
-  document.querySelectorAll(".option-btn").forEach(b => b.style.pointerEvents = "none");
-
-  setTimeout(() => {
-    if (currentQ < 24) {
-      currentQ++;
-      renderQuestion();
-    } else {
-      finishQuiz();
-    }
-  }, 350);
+function firebaseListen(cb) {
+  if (!firebaseReady) return;
+  dbRef.on("value", function(snap) {
+    var d = snap.val();
+    if (!d) d = {I:0,C:0,O:0,A:0,recent:[]};
+    if (!d.recent) d.recent = [];
+    cb(d);
+  });
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// FINISH
-// ═══════════════════════════════════════════════════════════════════════════════
-function finishQuiz() {
-  const counts = {I:0, C:0, O:0, A:0};
-  Object.values(answers).forEach(l => counts[l]++);
-  const pcts = {I:counts.I*4, C:counts.C*4, O:counts.O*4, A:counts.A*4};
+function firebaseReset() {
+  if (!firebaseReady) return;
+  dbRef.set({I:0,C:0,O:0,A:0,recent:[]});
+}
 
-  const sorted = Object.entries(pcts).sort((a,b) => b[1]-a[1]);
-  const primaryKey = sorted[0][0];
+/* === WELCOME === */
+var nameInput=document.getElementById("nameInput"), btnStart=document.getElementById("btnStart");
+nameInput.addEventListener("input",function(){btnStart.disabled=!nameInput.value.trim()});
+nameInput.addEventListener("keydown",function(e){if(e.key==="Enter"&&nameInput.value.trim())startQuiz()});
+btnStart.addEventListener("click",startQuiz);
+document.getElementById("btnDash").addEventListener("click",showDashboard);
 
-  // Save to Firebase
-  if (firebaseReady && dbRef) {
-    dbRef.child("counters").child(primaryKey).transaction(v => (v||0)+1);
-    dbRef.child("recent").push({
-      name: userName,
-      profile: primaryKey,
-      time: Date.now()
-    });
-    // Keep only last 30
-    dbRef.child("recent").orderByChild("time").limitToFirst(1).once("value", snap => {
-      snap.forEach(ch => { /* auto cleanup later */ });
-    });
-  }
+function startQuiz(){userName=nameInput.value.trim();if(!userName)return;currentQ=0;answers={};renderQuestion();showScreen("quiz")}
 
-  // Also save locally
-  try {
-    const local = JSON.parse(localStorage.getItem("perfil-results") || '{"I":0,"C":0,"O":0,"A":0,"recent":[]}');
-    local[primaryKey]++;
-    local.recent = [{name:userName,profile:primaryKey,time:Date.now()},...local.recent].slice(0,20);
-    localStorage.setItem("perfil-results", JSON.stringify(local));
-  } catch(e){}
+/* === QUIZ === */
+function renderQuestion(){
+  var q=QUESTIONS[currentQ];
+  document.getElementById("questionStem").textContent=q.stem;
+  document.getElementById("progressFill").style.width=((currentQ+1)/25*100)+"%";
+  document.getElementById("progressText").textContent=(currentQ+1)+"/25";
+  var c=document.getElementById("optionsContainer");c.innerHTML="";
+  q.options.slice().sort(function(){return Math.random()-.5}).forEach(function(opt){
+    var b=document.createElement("button");b.className="option-btn";b.textContent=opt.t;
+    b.addEventListener("click",function(){selectOption(opt.l)});c.appendChild(b);
+  });
+}
+function selectOption(letter){
+  answers[currentQ]=letter;
+  document.querySelectorAll(".option-btn").forEach(function(b){b.style.pointerEvents="none"});
+  setTimeout(function(){if(currentQ<24){currentQ++;renderQuestion()}else{finishQuiz()}},350);
+}
 
+/* === FINISH === */
+function finishQuiz(){
+  var counts={I:0,C:0,O:0,A:0};
+  Object.values(answers).forEach(function(l){counts[l]++});
+  var pcts={I:counts.I*4,C:counts.C*4,O:counts.O*4,A:counts.A*4};
+  var sorted=Object.entries(pcts).sort(function(a,b){return b[1]-a[1]});
+  firebaseSave(sorted[0][0], userName);
   showScreen("suspense");
-  setTimeout(() => showResults(pcts, sorted), 4000);
+  setTimeout(function(){showResults(pcts,sorted)},4000);
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// RESULTS
-// ═══════════════════════════════════════════════════════════════════════════════
-function showResults(pcts, sorted) {
-  const primaryKey = sorted[0][0];
-  const primary = PROFILES[primaryKey];
-  const showSecondary = sorted[1] && (sorted[0][1] - sorted[1][1]) <= 16;
-  const secondaryKey = sorted[1]?.[0];
-  const secondary = PROFILES[secondaryKey];
-
-  let html = `
-    <div class="results-header">
-      <span class="result-emoji">${primary.emoji}</span>
-      <h1 style="color:${primary.color}">${primary.animal}</h1>
-      <p class="subtitle">${userName}, seu perfil dominante</p>
-    </div>
-    <div class="score-bars">
-      ${sorted.map(([k,pct]) => `
-        <div class="score-row">
-          <span class="score-label"><span>${PROFILES[k].emoji}</span> ${PROFILES[k].animal}</span>
-          <div class="score-track"><div class="score-track-fill" style="width:${pct}%;background:${PROFILES[k].gradient}"></div></div>
-          <span class="score-pct" style="color:${PROFILES[k].color}">${pct}%</span>
-        </div>
-      `).join("")}
-    </div>
-    ${renderProfileSections(primary)}
-  `;
-
-  if (showSecondary && secondary) {
-    html += `
-      <div class="secondary-profile">
-        <span style="font-size:48px;display:block;text-align:center;margin-bottom:8px">${secondary.emoji}</span>
-        <h2 style="color:${secondary.color}">${secondary.animal}</h2>
-        <p class="subtitle">Seu perfil secundário</p>
-        ${renderProfileSections(secondary)}
-      </div>
-    `;
-  }
-
-  html += `
-    <div class="results-footer">
-      <button class="btn-ghost" onclick="resetQuiz()">Refazer avaliação</button>
-    </div>
-  `;
-
-  document.getElementById("resultsContent").innerHTML = html;
-  showScreen("results");
+/* === RESULTS === */
+function showResults(pcts,sorted){
+  var pk=sorted[0][0],pr=PROFILES[pk],showSec=sorted[1]&&(sorted[0][1]-sorted[1][1])<=16;
+  var html='<div class="results-header"><span class="result-emoji">'+pr.emoji+'</span><h1 style="color:'+pr.color+'">'+pr.animal+'</h1><p class="subtitle">'+userName+', seu perfil dominante</p></div><div class="score-bars">';
+  sorted.forEach(function(x){var k=x[0],v=x[1],p=PROFILES[k];html+='<div class="score-row"><span class="score-label"><span>'+p.emoji+'</span> '+p.animal+'</span><div class="score-track"><div class="score-track-fill" style="width:'+v+'%;background:'+p.gradient+'"></div></div><span class="score-pct" style="color:'+p.color+'">'+v+'%</span></div>'});
+  html+='</div>'+renderSections(pr);
+  if(showSec&&sorted[1]){var sk=sorted[1][0],sc=PROFILES[sk];html+='<div class="secondary-profile"><span style="font-size:48px;display:block;text-align:center;margin-bottom:8px">'+sc.emoji+'</span><h2 style="color:'+sc.color+'">'+sc.animal+'</h2><p class="subtitle">Seu perfil secundário</p>'+renderSections(sc)+'</div>'}
+  html+='<div class="results-footer"><button class="btn-ghost" onclick="resetQuiz()">Refazer avaliação</button></div>';
+  document.getElementById("resultsContent").innerHTML=html;showScreen("results");
 }
-
-function renderProfileSections(profile) {
-  const sections = [
-    {title:"Comportamentos", items:profile.comportamentos},
-    {title:"Pontos Fortes", items:profile.pontosFortes},
-    {title:"Pontos de Melhoria", items:profile.pontosMelhoria},
-    {title:"Motivações", items:profile.motivacoes},
-    {title:"Valores", items:profile.valores}
-  ];
-  return sections.map(s => `
-    <div class="profile-section">
-      <h3>${s.title}</h3>
-      <ul>${s.items.map(i => `<li style="--c:${profile.color}"><style>.profile-section li::before{background:${profile.color}}</style>${i}</li>`).join("")}</ul>
-    </div>
-  `).join("");
+function renderSections(p){
+  var s=[{t:"Comportamentos",i:p.comportamentos},{t:"Pontos Fortes",i:p.pontosFortes},{t:"Pontos de Melhoria",i:p.pontosMelhoria},{t:"Motivações",i:p.motivacoes},{t:"Valores",i:p.valores}],h="";
+  s.forEach(function(x){h+='<div class="profile-section"><h3>'+x.t+'</h3><ul>';x.i.forEach(function(item){h+='<li><span style="position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:'+p.color+'"></span>'+item+'</li>'});h+='</ul></div>'});return h;
 }
+function resetQuiz(){userName="";currentQ=0;answers={};nameInput.value="";btnStart.disabled=true;showScreen("welcome")}
 
-function resetQuiz() {
-  userName = "";
-  currentQ = 0;
-  answers = {};
-  nameInput.value = "";
-  btnStart.disabled = true;
-  showScreen("welcome");
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// DASHBOARD
-// ═══════════════════════════════════════════════════════════════════════════════
-let neuralAnim = null;
-
-function showDashboard() {
-  showScreen("dashboard");
-  startNeural();
-
-  if (firebaseReady && dbRef) {
-    renderDashFirebase();
-  } else {
-    renderDashLocal();
+/* === DASHBOARD === */
+var neuralAnim=null;
+function showDashboard(){
+  showScreen("dashboard");startNeural();
+  document.getElementById("dashContent").innerHTML=buildDash({I:0,C:0,O:0,A:0,recent:[]});
+  if(firebaseReady){
+    firebaseListen(function(d){
+      updateCounters(d.I||0,d.C||0,d.O||0,d.A||0);
+      updateRecent(d.recent||[]);
+    });
   }
 }
+function buildDash(d){
+  var order=[{k:"I",p:PROFILES.I,c:d.I||0},{k:"C",p:PROFILES.C,c:d.C||0},{k:"O",p:PROFILES.O,c:d.O||0},{k:"A",p:PROFILES.A,c:d.A||0}];
+  var t=(d.I||0)+(d.C||0)+(d.O||0)+(d.A||0);
+  var h='<div class="logo-text" style="text-align:center;margin-bottom:24px">asisto voice</div><h1>Perfil Comportamental</h1><p class="dash-sub">Painel em tempo real · Os resultados aparecem automaticamente</p><div class="animal-grid">';
+  order.forEach(function(x){h+='<div class="animal-card" style="border-color:'+x.p.color+'22"><span class="card-emoji">'+x.p.emoji+'</span><div class="card-name" style="color:'+x.p.color+'">'+x.p.animal+'</div><div class="card-count" id="count-'+x.k+'" style="color:'+x.p.color+'">'+x.c+'</div><div class="card-label">participantes</div></div>'});
+  h+='</div><div class="total-bar"><div class="total-num" id="totalCount">'+t+'</div><div class="total-label">total de respostas</div></div><div class="recent-list"><h3>Últimas respostas</h3><div id="recentBox">'+buildRecent(d.recent||[])+'</div></div><div class="dash-reset"><button class="btn-ghost" onclick="doReset()">Resetar contadores</button><button class="btn-ghost" onclick="resetQuiz()">Voltar ao quiz</button></div>';
+  return h;
+}
+function buildRecent(list){
+  if(!list||!list.length)return'<p style="color:var(--text2);font-size:13px">Nenhuma resposta ainda</p>';
+  var h="";list.slice(0,15).forEach(function(r){var p=PROFILES[r.profile]||PROFILES.I;h+='<div class="recent-item"><span class="ri-emoji">'+p.emoji+'</span><span class="ri-name">'+(r.name||"Anônimo")+'</span><span class="ri-profile" style="color:'+p.color+'">'+p.animal+'</span></div>'});return h;
+}
+function updateCounters(i,c,o,a){
+  var g=function(id){return document.getElementById(id)};
+  if(g("count-I"))g("count-I").textContent=i;if(g("count-C"))g("count-C").textContent=c;
+  if(g("count-O"))g("count-O").textContent=o;if(g("count-A"))g("count-A").textContent=a;
+  if(g("totalCount"))g("totalCount").textContent=i+c+o+a;
+}
+function updateRecent(list){var e=document.getElementById("recentBox");if(e)e.innerHTML=buildRecent(list)}
+function doReset(){firebaseReset();updateCounters(0,0,0,0);updateRecent([])}
 
-function renderDashFirebase() {
-  const cont = document.getElementById("dashContent");
-  cont.innerHTML = buildDashHTML(0,0,0,0,[]);
-
-  // Real-time counters
-  dbRef.child("counters").on("value", snap => {
-    const d = snap.val() || {};
-    updateDashCounters(d.I||0, d.C||0, d.O||0, d.A||0);
-  });
-
-  // Real-time recent
-  dbRef.child("recent").limitToLast(20).on("value", snap => {
-    const items = [];
-    snap.forEach(ch => items.push(ch.val()));
-    items.reverse();
-    updateDashRecent(items);
-  });
+/* === NEURAL === */
+function startNeural(){
+  if(neuralAnim)return;var c=document.getElementById("neuralCanvas"),ctx=c.getContext("2d"),w,h,nodes=[];
+  function resize(){w=c.width=window.innerWidth;h=c.height=window.innerHeight}resize();window.addEventListener("resize",resize);
+  for(var i=0;i<60;i++)nodes.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*2+1});
+  function draw(){ctx.clearRect(0,0,w,h);nodes.forEach(function(n){n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>w)n.vx*=-1;if(n.y<0||n.y>h)n.vy*=-1});
+  for(var i=0;i<nodes.length;i++)for(var j=i+1;j<nodes.length;j++){var dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<150){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle="rgba(92,124,250,"+(.12*(1-d/150))+")";ctx.stroke()}}
+  nodes.forEach(function(n){ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle="rgba(92,124,250,.3)";ctx.fill()});neuralAnim=requestAnimationFrame(draw)}draw();
 }
 
-function renderDashLocal() {
-  const cont = document.getElementById("dashContent");
-  let data;
-  try {
-    data = JSON.parse(localStorage.getItem("perfil-results") || '{"I":0,"C":0,"O":0,"A":0,"recent":[]}');
-  } catch(e) { data = {I:0,C:0,O:0,A:0,recent:[]}; }
-
-  cont.innerHTML = buildDashHTML(data.I, data.C, data.O, data.A, data.recent || []);
-
-  const note = document.createElement("div");
-  note.style.cssText = "text-align:center;margin-top:24px;padding:16px;background:var(--surface);border-radius:12px;border:1px solid var(--border)";
-  note.innerHTML = '<p style="color:var(--text2);font-size:13px">⚠️ Modo local — os resultados só aparecem neste navegador.<br>Configure o Firebase para dados em tempo real entre dispositivos.</p>';
-  cont.appendChild(note);
-
-  // Poll local storage ONLY in local mode
-  setInterval(() => {
-    try {
-      const d = JSON.parse(localStorage.getItem("perfil-results") || "{}");
-      updateDashCounters(d.I||0, d.C||0, d.O||0, d.A||0);
-      updateDashRecent(d.recent || []);
-    } catch(e){}
-  }, 2000);
-}
-
-function buildDashHTML(i,c,o,a,recent) {
-  const order = [
-    {key:"I",p:PROFILES.I,count:i},{key:"C",p:PROFILES.C,count:c},
-    {key:"O",p:PROFILES.O,count:o},{key:"A",p:PROFILES.A,count:a}
-  ];
-  const total = i+c+o+a;
-  return `
-    <div class="logo-text" style="text-align:center;margin-bottom:24px">asisto voice</div>
-    <h1>Perfil Comportamental</h1>
-    <p class="dash-sub">Painel em tempo real · Os resultados aparecem automaticamente</p>
-    <div class="animal-grid">
-      ${order.map(x => `
-        <div class="animal-card" style="border-color:${x.p.color}22">
-          <span class="card-emoji">${x.p.emoji}</span>
-          <div class="card-name" style="color:${x.p.color}">${x.p.animal}</div>
-          <div class="card-count" id="count-${x.key}" style="color:${x.p.color}">${x.count}</div>
-          <div class="card-label">participantes</div>
-        </div>
-      `).join("")}
-    </div>
-    <div class="total-bar">
-      <div class="total-num" id="totalCount">${total}</div>
-      <div class="total-label">total de respostas</div>
-    </div>
-    <div class="recent-list">
-      <h3>Últimas respostas</h3>
-      <div id="recentContainer">${buildRecentHTML(recent)}</div>
-    </div>
-    <div class="dash-reset">
-      <button class="btn-ghost" onclick="resetDashboard()">Resetar contadores</button>
-      <button class="btn-ghost" onclick="resetQuiz()">Voltar ao quiz</button>
-    </div>
-  `;
-}
-
-function buildRecentHTML(recent) {
-  if (!recent || !recent.length) return '<p style="color:var(--text2);font-size:13px">Nenhuma resposta ainda</p>';
-  return recent.slice(0,8).map(r => {
-    const p = PROFILES[r.profile] || PROFILES.I;
-    return `<div class="recent-item"><span class="ri-emoji">${p.emoji}</span><span class="ri-name">${r.name||"Anônimo"}</span><span class="ri-profile" style="color:${p.color}">${p.animal}</span></div>`;
-  }).join("");
-}
-
-function updateDashCounters(i,c,o,a) {
-  const el = (id) => document.getElementById(id);
-  if(el("count-I")) el("count-I").textContent = i;
-  if(el("count-C")) el("count-C").textContent = c;
-  if(el("count-O")) el("count-O").textContent = o;
-  if(el("count-A")) el("count-A").textContent = a;
-  if(el("totalCount")) el("totalCount").textContent = i+c+o+a;
-}
-
-function updateDashRecent(recent) {
-  const el = document.getElementById("recentContainer");
-  if(el) el.innerHTML = buildRecentHTML(recent);
-}
-
-function resetDashboard() {
-  if (firebaseReady && dbRef) {
-    dbRef.child("counters").set({I:0,C:0,O:0,A:0});
-    dbRef.child("recent").remove();
-  }
-  try {
-    localStorage.setItem("perfil-results", JSON.stringify({I:0,C:0,O:0,A:0,recent:[]}));
-  } catch(e){}
-  updateDashCounters(0,0,0,0);
-  updateDashRecent([]);
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// NEURAL NETWORK CANVAS
-// ═══════════════════════════════════════════════════════════════════════════════
-function startNeural() {
-  if (neuralAnim) return;
-  const c = document.getElementById("neuralCanvas");
-  const ctx = c.getContext("2d");
-  let w, h, nodes = [];
-  const resize = () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; };
-  resize();
-  window.addEventListener("resize", resize);
-  for (let i=0; i<60; i++) {
-    nodes.push({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-.5)*.4, vy:(Math.random()-.5)*.4, r:Math.random()*2+1});
-  }
-  function draw() {
-    ctx.clearRect(0,0,w,h);
-    nodes.forEach(n => { n.x+=n.vx; n.y+=n.vy; if(n.x<0||n.x>w)n.vx*=-1; if(n.y<0||n.y>h)n.vy*=-1; });
-    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
-      const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y, d=Math.sqrt(dx*dx+dy*dy);
-      if(d<150){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(92,124,250,${.12*(1-d/150)})`;ctx.stroke();}
-    }
-    nodes.forEach(n => {ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle="rgba(92,124,250,.3)";ctx.fill();});
-    neuralAnim = requestAnimationFrame(draw);
-  }
-  draw();
-}
-
-// ═══════════════════════════════════════════════════════════════════════════════
-// ROUTING
-// ═══════════════════════════════════════════════════════════════════════════════
-(function() {
-  const h = window.location.hash;
-  const s = window.location.search;
-  if (h==="#dashboard" || h==="#gestao" || s.includes("dashboard") || s.includes("gestao")) {
-    showDashboard();
-  }
-})();
+/* === ROUTING === */
+(function(){var h=window.location.hash,s=window.location.search;if(h==="#dashboard"||h==="#gestao"||s.indexOf("dashboard")>-1||s.indexOf("gestao")>-1)showDashboard()})();
 </script>
 </body>
 </html>
