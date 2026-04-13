@@ -465,14 +465,12 @@ function renderDashLocal() {
 
   cont.innerHTML = buildDashHTML(data.I, data.C, data.O, data.A, data.recent || []);
 
-  if (!firebaseReady) {
-    const note = document.createElement("div");
-    note.style.cssText = "text-align:center;margin-top:24px;padding:16px;background:var(--surface);border-radius:12px;border:1px solid var(--border)";
-    note.innerHTML = '<p style="color:var(--text2);font-size:13px">⚠️ Modo local — os resultados só aparecem neste navegador.<br>Configure o Firebase para dados em tempo real entre dispositivos.</p>';
-    cont.appendChild(note);
-  }
+  const note = document.createElement("div");
+  note.style.cssText = "text-align:center;margin-top:24px;padding:16px;background:var(--surface);border-radius:12px;border:1px solid var(--border)";
+  note.innerHTML = '<p style="color:var(--text2);font-size:13px">⚠️ Modo local — os resultados só aparecem neste navegador.<br>Configure o Firebase para dados em tempo real entre dispositivos.</p>';
+  cont.appendChild(note);
 
-  // Poll local storage
+  // Poll local storage ONLY in local mode
   setInterval(() => {
     try {
       const d = JSON.parse(localStorage.getItem("perfil-results") || "{}");
